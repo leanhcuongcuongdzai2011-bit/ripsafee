@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rip Current AI</title>
+<style>
+body{
+    text-align:center;
+    font-family:Arial;
+    background:#e0f7ff;
+}
+video{
+    width:90%;
+    border-radius:15px;
+    margin-top:10px;
+}
+button{
+    padding:10px 15px;
+    margin:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🌊 Quét nguy cơ dòng chảy xa bờ</h2>
+
+<video id="camera" autoplay></video><br>
+
+<button onclick="scan()">Quét nguy hiểm</button>
+
+<h3 id="result"></h3>
+
+<script>
+let video = document.getElementById("camera");
+
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+    video.srcObject = stream;
+});
+
+function scan(){
+    // Giả lập AI phân tích sóng
+    let randomRisk = Math.random() * 10;
+    let result = document.getElementById("result");
+
+    if(randomRisk < 4){
+        result.innerHTML = "🟢 An toàn tương đối";
+    }
+    else if(randomRisk < 7){
+        result.innerHTML = "🟡 Có dấu hiệu dòng chảy";
+    }
+    else{
+        result.innerHTML = "🔴 Nguy cơ cao - Tránh xuống nước!";
+        navigator.vibrate(300);
+    }
+}
+</script>
+
+</body>
+</html>
