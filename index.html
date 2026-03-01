@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RipSafe</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial;
+    text-align:center;
+    background: linear-gradient(to bottom,#0077ff,#00d4ff);
+    color:white;
+}
+h1{ margin-top:40px; }
+
+button{
+    padding:15px 30px;
+    font-size:20px;
+    border:none;
+    border-radius:15px;
+    margin-top:30px;
+    cursor:pointer;
+}
+
+#result{
+    margin-top:30px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.safe{ background:green; }
+.danger{ background:red; }
+
+</style>
+</head>
+
+<body>
+
+<h1>🌊 RipSafe</h1>
+<p>Kiểm tra nguy cơ dòng chảy xa bờ</p>
+
+<button onclick="scan()">QUÉT NGUY HIỂM</button>
+
+<div id="result"></div>
+
+<script>
+
+const dangerZones = [
+    {lat: 16.047079, lng: 108.206230},
+    {lat: 10.762622, lng: 106.660172}
+];
+
+const warningDistance = 2;
+
+function scan(){
+
+    if(!navigator.geolocation){
+        alert("Thiết bị không hỗ trợ GPS");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(function(pos){
+
+        const userLat = pos.coords.latitude;
+        const userLng = pos.coords.longitude;
+
+        let isDanger = false;
+
+        for(let zone of dangerZones){
+            let distance = getDistance(userLat,userLng,zone.lat,zone.lng);
+            if(distance <= warningDistance){
+                isDanger = true;
+                break;
+            }
+        }
+
+        if(isDanger){
+            document.getElementById("result").innerHTML =
+            "⚠ NGUY HIỂM! Có khả năng dòng chảy xa bờ.";
+            navigator.vibrate?.(500);
+        }else{
+            document.getElementById("result").innerHTML =
+            "✅ Khu vực tạm thời an toàn.";
+        }
+
+    }, function(){
+        alert("Hãy bật GPS và cho phép vị trí.");
+    });
+}
+
+function getDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2-lat1) * Math.PI/180;
+    const dLon = (lon2-lon1) * Math.PI/180;
+    const a =
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1*Math.PI/180) *
+        Math.cos(lat2*Math.PI/180) *
+        Math.sin(dLon/2) *
+        Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+}
+
+</script>
+
+</body>
+</html>
